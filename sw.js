@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'timetable-v5';
+﻿const CACHE_NAME = 'timetable-v6';
 const URLS = ['/timetable', '/timetable.html'];
 
 self.addEventListener('install', e => {

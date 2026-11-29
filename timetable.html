@@ -549,6 +549,26 @@ function switchTab(name) {
   }
 }
 
+// ── 每天第一次打开：强制联网刷新界面（绕过 Service Worker 与 WebView 缓存）──
+(function() {
+  const KEY = 'tt_last_force_open';
+  let stored = null, storageOK = false;
+  try { stored = localStorage.getItem(KEY); storageOK = true; } catch (e) {}
+  const d = new Date();
+  const today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  if (location.search.indexOf('_r=') !== -1) {
+    // 带刷新参数落地：清理地址栏后正常渲染
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    return;
+  }
+  if (!storageOK || stored === today) return;   // 当天已打开过 / 存储不可用，走正常缓存
+  try { localStorage.setItem(KEY, today); } catch (e) {}
+  // 先探测网络，能联网才重载；离线时保持缓存页面，由静默更新兜底
+  fetch('/timetable?_r=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' })
+    .then(r => { if (r.ok) location.replace(location.pathname + '?_r=' + Date.now()); })
+    .catch(() => {});
+})();
+
 renderDay();
 renderWeek();
 
